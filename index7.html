@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Attendance report and GPA tracker for students - capstone web development project.">
+  <title>EduTrack - Attendance Report &amp; GPA Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="stylesheet" href="./style4.css">
+  <!-- "defer" means: run the script after the page has loaded -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <header class="navbar">
+    <a href="#home" class="brand">
+      <img src="./logo.svg" alt="EduTrack logo" class="brand-logo">
+      <span>EduTrack</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#attendance">Attendance</a>
+      <a href="#gpa">GPA</a>
+      <a href="#report">Report</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch light / dark mode">🌙</button>
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================== HERO / HOME ===================== -->
+    <section id="home" class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Capstone Project &middot; Web Development</p>
+        <h1>Track your attendance.<br><span>Grow your GPA.</span></h1>
+        <p class="hero-sub">
+          Add your subjects, mark classes as present or absent, pick your grades and
+          instantly see your attendance percentage, GPA and CGPA - all saved in your browser.
+        </p>
+        <div class="hero-buttons">
+          <a href="#attendance" class="btn btn-primary">Get Started</a>
+          <button id="loadSample" class="btn btn-outline" type="button">Load Sample Data</button>
+        </div>
+      </div>
+      <img src="./hero.svg" alt="Dashboard showing attendance bars and a GPA ring" class="hero-img">
+    </section>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section id="dashboard" class="section">
+      <h2 class="section-title">Dashboard</h2>
+      <p class="section-sub">A quick look at how you are doing right now.</p>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <img src="./iconattendance.svg" alt="" class="stat-icon">
+          <div>
+            <p class="stat-label">Overall Attendance</p>
+            <p class="stat-value" id="statAttendance">--</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <img src="./icongpa.svg" alt="" class="stat-icon">
+          <div>
+            <p class="stat-label">Current GPA</p>
+            <p class="stat-value" id="statGPA">--</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <img src="./icon-book.svg" alt="" class="stat-icon">
+          <div>
+            <p class="stat-label">Subjects</p>
+            <p class="stat-value" id="statSubjects">0</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <img src="./iconalert.svg" alt="" class="stat-icon">
+          <div>
+            <p class="stat-label">Below Target</p>
+            <p class="stat-value" id="statRisk">0</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== ATTENDANCE ===================== -->
+    <section id="attendance" class="section">
+      <h2 class="section-title">Attendance Report</h2>
+      <p class="section-sub">Most colleges need at least 75% attendance. Change the target below if yours is different.</p>
+
+      <div class="card">
+        <h3>Add a subject</h3>
+        <form id="subjectForm" class="form-grid" autocomplete="off">
+          <label>Subject name
+            <input type="text" id="subName" placeholder="e.g. Mathematics" required maxlength="40">
+          </label>
+          <label>Classes held so far
+            <input type="number" id="subTotal" min="0" value="0" required>
+          </label>
+          <label>Classes attended
+            <input type="number" id="subAttended" min="0" value="0" required>
+          </label>
+          <label>Credits
+            <input type="number" id="subCredits" min="1" max="10" value="3" required>
+          </label>
+          <label>Grade (optional)
+            <select id="subGrade"></select>
+          </label>
+          <button type="submit" class="btn btn-primary form-btn">+ Add Subject</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Your subjects</h3>
+          <label class="target-box">Target attendance %
+            <input type="number" id="targetInput" min="1" max="100" value="75">
+          </label>
+        </div>
+
+        <!-- Shown when there are no subjects yet -->
+        <div id="emptyState" class="empty-state">
+          <img src="./empty.svg" alt="Empty clipboard" width="160">
+          <p>No subjects yet. Add one above or load the sample data.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data" id="attendanceTable">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Attended / Held</th>
+                <th>Attendance</th>
+                <th>Status</th>
+                <th>What to do</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Attendance chart</h3>
+        <p class="muted small">The dashed line marks your target.</p>
+        <div id="chart" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- ===================== GPA ===================== -->
+    <section id="gpa" class="section">
+      <h2 class="section-title">GPA Tracker</h2>
+      <p class="section-sub">Choose a grade for each subject. GPA = (grade points &times; credits) &divide; total credits.</p>
+
+      <div class="gpa-layout">
+        <div class="card">
+          <h3>Grades this semester</h3>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Credits</th>
+                  <th>Grade</th>
+                  <th>Points</th>
+                </tr>
+              </thead>
+              <tbody id="gpaBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="side-col">
+          <div class="card gpa-result">
+            <p class="stat-label">Semester GPA</p>
+            <p class="gpa-big" id="gpaValue">--</p>
+            <p class="muted small" id="gpaNote">Pick grades to see your GPA.</p>
+          </div>
+
+          <div class="card">
+            <h3>Grade scale (10 point)</h3>
+            <div class="scale" id="gradeScale"></div>
+            <p class="muted small">Using a 4.0 scale? Change the numbers in <code>GRADE_POINTS</code> at the top of <code>script.js</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>CGPA (all semesters)</h3>
+          <p class="cgpa-pill">CGPA: <strong id="cgpaValue">--</strong></p>
+        </div>
+        <div class="sem-form">
+          <input type="text" id="semName" placeholder="Semester name, e.g. Semester 1" maxlength="30">
+          <button type="button" id="saveSemester" class="btn btn-primary">Save this semester's GPA</button>
+        </div>
+        <ul id="semList" class="sem-list"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== REPORT ===================== -->
+    <section id="report" class="section">
+      <h2 class="section-title">Final Report</h2>
+      <p class="section-sub">Generated on <span id="reportDate"></span></p>
+
+      <div class="card" id="reportCard">
+        <div class="report-summary" id="reportSummary"></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Credits</th>
+                <th>Attendance</th>
+                <th>Status</th>
+                <th>Grade</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-actions">
+        <button type="button" id="printReport" class="btn btn-primary">🖨 Print / Save as PDF</button>
+        <button type="button" id="downloadCsv" class="btn btn-outline">⬇ Download CSV</button>
+        <button type="button" id="resetAll" class="btn btn-danger">Reset all data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <img src="images/logo.svg" alt="" width="28" height="28">
+    <p>EduTrack &middot; Capstone Project &middot; Built with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+  <!-- small pop-up message -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
